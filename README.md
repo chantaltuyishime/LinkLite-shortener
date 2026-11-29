@@ -23,6 +23,21 @@ LinkLite turns long URLs into short links, records each visit, and shows click t
 
 `.env` is ignored by Git. `.env.example` lists the settings the app expects. Set `SHORT_DOMAIN` to a hostname such as `https://go.example.com` after configuring that domain's DNS and pointing it at the deployed app. Locally, LinkLite displays `localhost` instead of `127.0.0.1`; this local address only works on the same computer. When PostgreSQL is configured without the Supabase public key, the app shows an Auth setup message instead of creating local-only accounts that cannot own Supabase links.
 
+## Deploy to Vercel
+
+Vercel detects this Django project from `manage.py` and its WSGI setting. Import the GitHub repository as a new Vercel project and keep the detected Python/Django settings. Vercel collects the static files during the build using `STATIC_ROOT`.
+
+Before deploying, add these environment variables in the Vercel project's Settings:
+
+- `DJANGO_SECRET_KEY`: a newly generated, private Django secret key.
+- `SUPABASE_DB_HOST`, `SUPABASE_DB_NAME`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`, and `SUPABASE_DB_PORT`: valid Supabase PostgreSQL connection details.
+- `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the Supabase project URL and public anon/publishable key.
+- `ALLOWED_HOSTS`: your Vercel project hostname and any custom hostname, comma-separated.
+- `CSRF_TRUSTED_ORIGINS`: full HTTPS origins for any custom domains, comma-separated.
+- `SHORT_DOMAIN` (optional): the full public short-link base URL, such as `https://go.example.com`.
+
+The app forces `DEBUG=False` on Vercel and adds its deployment hostname to `ALLOWED_HOSTS`. Do not use SQLite for deployment because Vercel's function filesystem is temporary; use PostgreSQL. Verify the Supabase connection settings before deploying. Apply pending migrations to that database once with `python manage.py migrate`. For local migration work using Vercel variables, install the Vercel CLI and run `vercel env pull .env.local`; `.env.local` is excluded from Git.
+
 ## Features
 
 - Supabase Auth registration, login, and logout, with Django sessions for browser pages.
