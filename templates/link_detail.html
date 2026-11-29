@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}/{{ link.code }} analytics | LinkLite{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'dashboard' %}">My links</a><span>/</span><span>Link details</span></div>
+<section class="welcome-row detail-welcome"><div><p class="eyebrow">LINK ANALYTICS</p><h1>/{{ link.code }}</h1><p class="subheading">Created {{ link.created_at|date:"F j, Y" }}</p></div><a class="button button-light" href="{% url 'dashboard' %}">← Back to links</a></section>
+
+<section class="detail-grid">
+  <article class="panel link-summary"><div class="panel-heading"><div><h2>Your short link</h2><p>Share this address anywhere.</p></div></div><div class="share-link"><a href="{{ short_url }}" target="_blank" rel="noopener noreferrer">{{ short_url }}</a><button class="button button-primary" type="button" data-copy="{{ short_url }}">Copy link</button></div><div class="destination-block"><span class="eyebrow">DESTINATION</span><a href="{{ link.target_url }}" target="_blank" rel="noopener noreferrer">{{ link.target_url }}</a></div></article>
+  <article class="stat-card detail-stat"><span class="stat-icon stat-icon-soft">◎</span><div><p>Total clicks</p><strong>{{ total_clicks }}</strong><small>All time</small></div></article>
+</section>
+
+<section class="panel chart-panel"><div class="panel-heading"><div><h2>Clicks over time</h2><p>Daily visits to this short link.</p></div><span class="period-tag">All time</span></div>
+  {% if chart_data %}<div class="chart"><div id="click-chart" role="img" aria-label="Chart of daily link clicks"></div></div>{% else %}<div class="chart-empty"><div class="empty-icon">⌁</div><h3>No clicks yet</h3><p>Your daily activity will appear here once someone opens this link.</p></div>{% endif %}
+</section>
+{{ chart_data|json_script:"click-data" }}
+{% endblock %}

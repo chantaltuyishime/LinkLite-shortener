@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}My links | LinkLite{% endblock %}
+{% block content %}
+<section class="welcome-row">
+  <div><p class="eyebrow">YOUR WORKSPACE</p><h1>Your links, at a glance</h1><p class="subheading">Create, organize, and track your short links.</p></div>
+  <a class="button button-primary" href="{% url 'create_link' %}"><span aria-hidden="true">＋</span> Create link</a>
+</section>
+
+<section class="stats-grid" aria-label="Link statistics">
+  <article class="stat-card"><span class="stat-icon">↗</span><div><p>Total links</p><strong>{{ total_links }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon stat-icon-soft">◎</span><div><p>Total clicks</p><strong>{{ total_clicks }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon stat-icon-blue">⌁</span><div><p>Showing</p><strong>{{ page.paginator.count }}</strong><small>matching links</small></div></article>
+</section>
+
+<section class="panel links-panel">
+  <div class="panel-heading"><div><h2>All links</h2><p>Your shortened URLs and their performance.</p></div></div>
+  <form class="toolbar" method="get">
+    <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search links or destinations" aria-label="Search links"></label>
+    <label class="sort-control">Sort by <select name="sort" onchange="this.form.submit()"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option><option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option><option value="clicks" {% if sort == 'clicks' %}selected{% endif %}>Most clicks</option><option value="code" {% if sort == 'code' %}selected{% endif %}>Code</option></select></label>
+    <button class="button button-light" type="submit">Search</button>
+  </form>
+
+  {% if links %}
+  <div class="table-wrap"><table><thead><tr><th>SHORT LINK</th><th>DESTINATION</th><th>CLICKS</th><th>CREATED</th><th></th></tr></thead><tbody>
+  {% for link in links %}<tr>
+    <td><a class="short-code" href="{% url 'link_detail' link.pk %}">/{{ link.code }}</a><button class="copy-icon" type="button" data-copy="{{ link.short_url }}" aria-label="Copy short link" title="Copy short link">▢</button></td>
+    <td><a class="destination" href="{{ link.target_url }}" target="_blank" rel="noopener noreferrer">{{ link.target_url }}</a></td>
+    <td><span class="click-pill">{{ link.click_count }}</span></td>
+    <td class="date-cell">{{ link.created_at|date:"M j, Y" }}</td>
+    <td><a class="row-link" href="{% url 'link_detail' link.pk %}" aria-label="View details">↗</a></td>
+  </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">↗</div><h3>{% if query %}No matching links{% else %}Your first short link is waiting{% endif %}</h3><p>{% if query %}Try another search or clear the search field.{% else %}Turn a long URL into a link that’s easy to share and track.{% endif %}</p>{% if not query %}<a class="button button-primary" href="{% url 'create_link' %}">Create your first link</a>{% endif %}</div>
+  {% endif %}
+
+  {% if page.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Pagination">
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span><div>{% if page.has_previous %}<a class="button button-light" href="?q={{ query|urlencode }}&sort={{ sort }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="button button-light" href="?q={{ query|urlencode }}&sort={{ sort }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div>
+  </nav>{% endif %}
+</section>
+{% endblock %}
