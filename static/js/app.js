@@ -31,6 +31,17 @@
     });
   });
 
+  document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    const input = document.getElementById(button.getAttribute('aria-controls'));
+    if (!input) return;
+    button.addEventListener('click', () => {
+      const showPassword = input.type === 'password';
+      input.type = showPassword ? 'text' : 'password';
+      button.textContent = showPassword ? 'Hide password' : 'Show password';
+      button.setAttribute('aria-pressed', String(showPassword));
+    });
+  });
+
   const successOverlay = document.getElementById('shorten-success');
   if (successOverlay) {
     const closeButton = successOverlay.querySelector('[data-close-modal]');
@@ -70,7 +81,7 @@
   gradient.setAttribute('id', 'chart-fill');
   gradient.setAttribute('x1', '0'); gradient.setAttribute('x2', '0');
   gradient.setAttribute('y1', '0'); gradient.setAttribute('y2', '1');
-  [['0%', '#779b6c', '.23'], ['100%', '#779b6c', '0']].forEach(([offset, color, opacity]) => {
+  [['0%', '#635bff', '.23'], ['100%', '#635bff', '0']].forEach(([offset, color, opacity]) => {
     const stop = document.createElementNS(svg.namespaceURI, 'stop');
     stop.setAttribute('offset', offset); stop.setAttribute('stop-color', color); stop.setAttribute('stop-opacity', opacity);
     gradient.appendChild(stop);

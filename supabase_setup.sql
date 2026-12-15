@@ -1,6 +1,8 @@
 -- Run this in the Supabase SQL Editor AFTER `python manage.py migrate`.
--- Django creates the application tables; this script links each link owner to
--- Supabase Auth and enables per-user access for direct Supabase clients.
+-- Django creates the application tables; ownerless links are available to
+-- guests, while account-owned links remain linked to Supabase Auth.
+
+ALTER TABLE public.links ALTER COLUMN owner_id DROP NOT NULL;
 
 DO $$
 BEGIN

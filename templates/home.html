@@ -1,47 +1,24 @@
-{% extends 'base.html' %}
-{% block title %}Shorten your link | LinkLite{% endblock %}
+﻿{% extends 'base.html' %}
+{% block title %}LinkLite | Shorten, share, track{% endblock %}
 {% block content %}
-<section class="landing-hero">
+<section class="landing-hero" id="home">
   <p class="eyebrow">LINKS MADE LIGHTER</p>
   <h1>Make your links<br><span>work harder.</span></h1>
-  <p class="landing-copy">Shorten, share, and track your URLs with a link that’s easy to remember.</p>
-
-  <form class="shorten-card" method="post" action="{% url 'home' %}">
+  <p class="landing-copy">Shorten, share, and track your URLs with links that are easy to remember.</p>
+  <form class="shorten-card" id="shorten-form" method="post" action="{% url 'home' %}">
     {% csrf_token %}
     {% if error %}<p class="form-error" role="alert">{{ error }}{% if "Sign in" in error %} <a href="{% url 'login' %}">Log in</a>{% endif %}</p>{% endif %}
-    <label class="sr-only" for="landing-url">Paste your long URL</label>
-    <div class="landing-input-row">
-      <span class="url-symbol" aria-hidden="true">↗</span>
-      <input id="landing-url" type="url" name="target_url" placeholder="Paste your long link here..." value="{{ target_url|default:'' }}" required>
-      <button class="button button-primary landing-submit" type="submit">Shorten link <span aria-hidden="true">→</span></button>
-    </div>
-    <details class="custom-code">
-      <summary>Customize your link <span>Optional</span></summary>
-      <label class="sr-only" for="landing-code">Custom short code</label>
-      <div class="code-input"><span>{{ short_base }}/</span><input id="landing-code" type="text" name="code" placeholder="your-custom-code" value="{{ code|default:'' }}" minlength="3" maxlength="30" pattern="[A-Za-z0-9_-]{3,30}"></div>
-      <p class="field-help">3–30 letters, numbers, hyphens, or underscores.</p>
-    </details>
+    <label class="shorten-label" for="landing-url">Paste your long URL</label>
+    <div class="landing-input-row"><span class="url-symbol" aria-hidden="true">↗</span><input id="landing-url" type="url" name="target_url" placeholder="Paste your long URL" value="{{ target_url|default:'' }}" required><button class="button button-primary landing-submit" type="submit">Shorten link <span aria-hidden="true">→</span></button></div>
+    <details class="custom-code"><summary>Optional: customize your short link</summary><label class="sr-only" for="landing-code">Custom short code</label><div class="code-input"><span>{{ short_base }}/</span><input id="landing-code" type="text" name="code" placeholder="your-custom-code" value="{{ code|default:'' }}" minlength="3" maxlength="30" pattern="[A-Za-z0-9_-]{3,30}"></div><p class="field-help">3–30 letters, numbers, hyphens, or underscores.</p></details>
   </form>
-
-  <div class="landing-points"><span><i>✓</i> Free to use</span>{% if auth_required %}<span><i>✓</i> Account-managed links</span>{% else %}<span><i>✓</i> No account needed</span>{% endif %}<span><i>✓</i> Short, shareable URLs</span></div>
+  <div class="landing-points"><span><i>✓</i> Free to use</span><span><i>✓</i> Simple sharing</span><span><i>✓</i> Track clicks</span></div>
 </section>
-
-<section class="feature-row" aria-label="LinkLite features">
-  <article class="feature-card"><span class="feature-icon">↗</span><h2>Short &amp; shareable</h2><p>Turn lengthy URLs into clean links that fit anywhere.</p></article>
-  <article class="feature-card"><span class="feature-icon feature-icon-blue">◎</span><h2>Know what works</h2><p>See how many times your links are opened.</p></article>
-  <article class="feature-card"><span class="feature-icon feature-icon-purple">✳</span><h2>Make it yours</h2><p>Choose a custom code people can remember.</p></article>
+<a class="scroll-cue" href="#features"><span aria-hidden="true">↓</span> Scroll to explore</a>
+<section class="landing-section" id="features"><div class="landing-section-heading"><p class="eyebrow">LINKLITE FEATURES</p><h2>Everything you need for better links</h2><p>Simple tools to manage and understand your links.</p></div>
+  <div class="feature-row" aria-label="LinkLite features"><article class="feature-card"><span class="feature-icon">↗</span><h2>Short &amp; shareable</h2><p>Turn long URLs into clean, short links that fit anywhere.</p></article><article class="feature-card"><span class="feature-icon feature-icon-blue">▥</span><h2>Know what works</h2><p>Track clicks and understand how people interact with your links.</p></article><article class="feature-card"><span class="feature-icon feature-icon-purple">✦</span><h2>Make it yours</h2><p>Choose custom short codes that people can remember.</p></article></div>
 </section>
-
-{% if short_url %}
-<div class="success-overlay" id="shorten-success" role="presentation">
-  <section class="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-describedby="success-description">
-    <header class="success-modal-header"><span class="success-check" aria-hidden="true">✓</span><h2 id="success-title">Link shortened!</h2><button class="modal-close" type="button" aria-label="Close dialog" data-close-modal>×</button></header>
-    <div class="success-modal-body">
-      <div class="short-result"><span id="success-description">Your shortened link:</span><a href="{{ short_url }}" target="_blank" rel="noopener noreferrer">{{ short_url }}</a></div>
-      <button class="button button-primary copy-result" type="button" data-copy="{{ short_url }}">▢ <span>Copy link</span></button>
-      <p class="destination-note">Goes to <a href="{{ target_url }}" target="_blank" rel="noopener noreferrer">{{ target_url }}</a></p>
-    </div>
-  </section>
-</div>
-{% endif %}
+<section class="landing-section how-section" id="about"><div class="landing-section-heading"><p class="eyebrow">THREE SIMPLE STEPS</p><h2>How LinkLite works</h2></div><div class="steps-grid"><article><span>01</span><h3>Paste your URL</h3><p>Enter the long link you want to shorten.</p></article><article><span>02</span><h3>Create your short link</h3><p>LinkLite creates a shorter, shareable URL.</p></article><article><span>03</span><h3>Share and track</h3><p>Share your link and view its click statistics.</p></article></div></section>
+<section class="landing-cta"><p class="eyebrow">READY WHEN YOU ARE</p><h2>Ready to make your links lighter?</h2><p>Start shortening your links with LinkLite today.</p><a class="button button-primary" href="#shorten-form">Get started for free <span aria-hidden="true">→</span></a></section>
+{% if short_url %}<div class="success-overlay" id="shorten-success" role="presentation"><section class="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-describedby="success-description"><header class="success-modal-header"><span class="success-check" aria-hidden="true">✓</span><h2 id="success-title">Link shortened!</h2><button class="modal-close" type="button" aria-label="Close dialog" data-close-modal>×</button></header><div class="success-modal-body"><div class="short-result"><span id="success-description">Your shortened link:</span><a href="{{ short_url }}" target="_blank" rel="noopener noreferrer">{{ short_url }}</a></div><button class="button button-primary copy-result" type="button" data-copy="{{ short_url }}">▢ <span>Copy link</span></button><p class="destination-note">Goes to <a href="{{ target_url }}" target="_blank" rel="noopener noreferrer">{{ target_url }}</a></p></div></section></div>{% endif %}
 {% endblock %}

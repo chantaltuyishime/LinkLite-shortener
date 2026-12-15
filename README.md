@@ -19,7 +19,7 @@ LinkLite turns long URLs into short links, records each visit, and shows click t
    python manage.py runserver
    ```
 
-4. Open <http://localhost:8000/> to shorten a link. With the local SQLite database, you can shorten links without an account; with Supabase PostgreSQL, sign in first so each link is owned by an authenticated user. Supabase email confirmation may be required, depending on the project's Auth settings.
+4. Open <http://localhost:8000/> to shorten a link. Anyone can create a guest short link without signing in; guest links are not listed in an account dashboard. Sign in to manage account-owned links. To let new users sign in immediately, disable **Confirm email** in the Supabase Dashboard under **Authentication → Providers → Email**. Email/password authentication still requires a valid email address.
 
 `.env` is ignored by Git. `.env.example` lists the settings the app expects. Set `SHORT_DOMAIN` to a hostname such as `https://go.example.com` after configuring that domain's DNS and pointing it at the deployed app. Locally, LinkLite displays `localhost` instead of `127.0.0.1`; this local address only works on the same computer. When PostgreSQL is configured without the Supabase public key, the app shows an Auth setup message instead of creating local-only accounts that cannot own Supabase links.
 
@@ -41,7 +41,7 @@ The app forces `DEBUG=False` on Vercel and adds its deployment hostname to `ALLO
 ## Features
 
 - Supabase Auth registration, login, and logout, with Django sessions for browser pages.
-- Owner-scoped short links with generated or custom codes.
+- Guest short links without an account, plus account-scoped links with generated or custom codes.
 - Destination URL and short-code validation, plus a database uniqueness constraint.
 - Public short URLs that record a click before redirecting.
 - Dashboard search, sorting, pagination, total link and click counts, and copy buttons.

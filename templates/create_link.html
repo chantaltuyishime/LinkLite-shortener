@@ -4,20 +4,33 @@
 <div class="breadcrumbs"><a href="{% url 'dashboard' %}">My links</a><span>/</span><span>Create link</span></div>
 <section class="form-page">
   <div class="form-heading"><span class="eyebrow">NEW SHORT LINK</span><h1>Make a long URL easier to share</h1><p>Paste a destination, then choose a custom code or let LinkLite make one for you.</p></div>
-  <div class="panel form-panel">
-    {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
-    <form method="post" action="{% url 'create_link' %}">
-      {% csrf_token %}
-      <label for="target-url">Destination URL</label>
-      <input id="target-url" type="url" name="target_url" placeholder="https://example.com/a/very/long/page" value="{{ target_url|default:'' }}" required autofocus>
-      <p class="field-help">The page visitors will reach after opening your short link.</p>
+  <div class="create-layout">
+    <div class="panel form-panel">
+      {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="{% url 'create_link' %}">
+        {% csrf_token %}
+        <label for="target-url">Destination URL</label>
+        <input id="target-url" type="url" name="target_url" placeholder="https://example.com/a/very/long/page" value="{{ target_url|default:'' }}" required autofocus>
+        <p class="field-help">The page visitors will reach after opening your short link.</p>
 
-      <label for="short-code">Custom code <span class="optional">Optional</span></label>
-      <div class="code-input"><span>{{ short_base }}/</span><input id="short-code" type="text" name="code" placeholder="e.g. summer-sale" value="{{ code|default:'' }}" minlength="3" maxlength="30" pattern="[A-Za-z0-9_-]{3,30}" aria-describedby="code-help"></div>
-      <p id="code-help" class="field-help">3–30 letters, numbers, hyphens, or underscores. Leave blank for a random code.</p>
+        <label for="short-code">Custom code <span class="optional">Optional</span></label>
+        <div class="code-input"><span>{{ short_base }}/</span><input id="short-code" type="text" name="code" placeholder="e.g. summer-sale" value="{{ code|default:'' }}" minlength="3" maxlength="30" pattern="[A-Za-z0-9_-]{3,30}" aria-describedby="code-help"></div>
+        <p id="code-help" class="field-help">3–30 letters, numbers, hyphens, or underscores. Leave blank for a random code.</p>
 
-      <div class="form-actions"><a class="button button-light" href="{% url 'dashboard' %}">Cancel</a><button class="button button-primary" type="submit">Create short link <span aria-hidden="true">→</span></button></div>
-    </form>
+        <div class="form-actions"><a class="button button-light" href="{% url 'dashboard' %}">Cancel</a><button class="button button-primary" type="submit">Create short link <span aria-hidden="true">→</span></button></div>
+      </form>
+    </div>
+    <aside class="panel create-help">
+      <span class="help-icon" aria-hidden="true">✦</span>
+      <h2>A few helpful tips</h2>
+      <p>Make links easier to recognize and share.</p>
+      <ul>
+        <li>Use a short, descriptive custom code.</li>
+        <li>Check the destination before sharing.</li>
+        <li>Review clicks anytime from your dashboard.</li>
+      </ul>
+      <a href="{% url 'dashboard' %}">View your dashboard <span aria-hidden="true">→</span></a>
+    </aside>
   </div>
 </section>
 {% endblock %}

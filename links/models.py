@@ -10,7 +10,7 @@ def validate_code(value):
 class Link(models.Model):
     code = models.CharField(max_length=30, unique=True, validators=[validate_code])
     target_url = models.URLField(max_length=2048)
-    owner_id = models.UUIDField(db_index=True)
+    owner_id = models.UUIDField(db_index=True, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         ordering = ["-id"]

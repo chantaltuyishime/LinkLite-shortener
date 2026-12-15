@@ -1,6 +1,5 @@
 import secrets
 import string
-import uuid
 
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
@@ -142,25 +141,14 @@ def login_view(request):
 def home(request):
     base_context = {
         "short_base": _short_base(request),
-        "auth_required": settings.SUPABASE_AUTH_REQUIRED,
     }
     if request.method != "POST":
         return render(request, "home.html", base_context)
 
     if request.user.is_authenticated:
         owner_id = owner_uuid(request.user)
-    elif settings.SUPABASE_AUTH_REQUIRED:
-        return render(request, "home.html", {
-            **base_context,
-            "error": "Sign in to create a short link.",
-            "target_url": request.POST.get("target_url", "").strip(),
-            "code": request.POST.get("code", "").strip(),
-        })
     else:
-        owner_id = request.session.get("guest_owner_id")
-        if not owner_id:
-            owner_id = str(uuid.uuid4())
-            request.session["guest_owner_id"] = owner_id
+        owner_id = None
 
     link, error, code, target_url = _create_link_from_form(request, owner_id)
     if error:

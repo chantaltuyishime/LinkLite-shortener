@@ -48,6 +48,23 @@ class LinkTests(TestCase):
         self.assertContains(response, "Link shortened!")
         self.assertTrue(Link.objects.filter(code="guest1", target_url="https://example.com/a/long/path").exists())
 
+    @override_settings(SUPABASE_AUTH_REQUIRED=True)
+    def test_guest_can_shorten_without_auth_when_supabase_auth_is_required(self):
+        guest_client = Client(HTTP_HOST="127.0.0.1:8000", SERVER_PORT="8000")
+        response = guest_client.post(reverse("home"), {
+            "target_url": "https://example.com/guest",
+            "code": "public1",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "http://localhost:8000/public1")
+        self.assertContains(response, "Simple sharing")
+        link = Link.objects.get(code="public1")
+        self.assertIsNone(link.owner_id)
+        redirect_response = guest_client.get(reverse("redirect_link", args=["public1"]))
+        self.assertEqual(redirect_response.status_code, 302)
+        self.assertEqual(Click.objects.filter(link=link).count(), 1)
+
     @override_settings(SHORT_DOMAIN="https://go.example.com")
     def test_short_domain_setting_is_used_for_detail_link(self):
         link = Link.objects.create(
