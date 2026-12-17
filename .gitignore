@@ -3,8 +3,6 @@
 .env.*.local
 .venv/
 .vercel/
-frontend/dist/
-node_modules/
 __pycache__/
 *.py[cod]
 db.sqlite3

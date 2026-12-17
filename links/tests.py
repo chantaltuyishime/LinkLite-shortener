@@ -1,9 +1,7 @@
-import uuid
-from unittest.mock import patch
-
 from django.contrib.auth.models import User
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+import uuid
 
 from .authentication import owner_uuid
 from .models import Click, Link
@@ -13,35 +11,6 @@ class LinkTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="tester", password="password123")
         self.client.login(username="tester", password="password123")
-
-    @override_settings(SUPABASE_AUTH_CONFIGURED=True, SUPABASE_AUTH_REQUIRED=False)
-    def test_local_registration_stores_account_without_supabase_or_email_confirmation(self):
-        guest_client = Client()
-        email = "new.user@example.com"
-        password = "safe-password-123"
-
-        with patch("links.views.supabase_auth_request") as auth_request:
-            response = guest_client.post(reverse("register"), {
-                "email": email,
-                "password": password,
-                "confirm_password": password,
-            })
-            auth_request.assert_not_called()
-
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("dashboard"))
-        user = User.objects.get(username=email)
-        self.assertEqual(user.email, email)
-        self.assertTrue(user.check_password(password))
-        self.assertNotEqual(user.password, password)
-
-        guest_client.logout()
-        with patch("links.views.supabase_auth_request") as auth_request:
-            response = guest_client.post(reverse("login"), {"email": email, "password": password})
-            auth_request.assert_not_called()
-
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("dashboard"))
 
     def test_create_link_and_redirect_records_click(self):
         link = Link.objects.create(

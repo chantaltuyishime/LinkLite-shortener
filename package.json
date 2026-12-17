@@ -1,6 +1,0 @@
-{
-  "private": true,
-  "scripts": {
-    "build:frontend": "node frontend/build.mjs"
-  }
-}

@@ -1,5 +1,4 @@
 from django.db import migrations
-import sqlparse
 
 
 FORWARD_SQL = """
@@ -44,13 +43,7 @@ $$;
 """
 
 
-def apply_postgres_policies(apps, schema_editor):
-    if schema_editor.connection.vendor == "postgresql":
-        for statement in sqlparse.split(FORWARD_SQL):
-            schema_editor.execute(statement)
-
-
 class Migration(migrations.Migration):
     dependencies = [("links", "0005_link_owner_id_uuid")]
 
-    operations = [migrations.RunPython(apply_postgres_policies, migrations.RunPython.noop)]
+    operations = [migrations.RunSQL(FORWARD_SQL, migrations.RunSQL.noop)]

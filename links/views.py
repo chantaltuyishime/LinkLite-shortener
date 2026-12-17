@@ -45,13 +45,9 @@ def _short_url(request, code):
     return f"{_short_base(request)}/{code}"
 
 
-def _create_link_values(target_url, code, owner_id):
-    if not isinstance(target_url, str):
-        target_url = ""
-    if not isinstance(code, str):
-        code = ""
-    code = code.strip()
-    target_url = target_url.strip()
+def _create_link_from_form(request, owner_id):
+    code = request.POST.get("code", "").strip()
+    target_url = request.POST.get("target_url", "").strip()
     if not target_url.startswith(("https://", "http://")):
         target_url = "https://" + target_url if target_url else target_url
     if not target_url:
@@ -84,14 +80,6 @@ def _create_link_values(target_url, code, owner_id):
     return link, None, code, target_url
 
 
-def _create_link_from_form(request, owner_id):
-    return _create_link_values(
-        request.POST.get("target_url", ""),
-        request.POST.get("code", ""),
-        owner_id,
-    )
-
-
 class LinkViewSet(viewsets.ModelViewSet):
     serializer_class = LinkSerializer
 
@@ -116,7 +104,7 @@ class LinkViewSet(viewsets.ModelViewSet):
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    supabase_auth = settings.SUPABASE_AUTH_REQUIRED and settings.SUPABASE_AUTH_CONFIGURED
+    supabase_auth = settings.SUPABASE_AUTH_CONFIGURED
     auth_setup_required = settings.SUPABASE_AUTH_REQUIRED and not supabase_auth
     if request.method != "POST":
         return render(request, "login.html", {"supabase_auth": supabase_auth, "auth_setup_required": auth_setup_required})
@@ -176,7 +164,7 @@ def home(request):
 
 
 def register_view(request):
-    supabase_auth = settings.SUPABASE_AUTH_REQUIRED and settings.SUPABASE_AUTH_CONFIGURED
+    supabase_auth = settings.SUPABASE_AUTH_CONFIGURED
     auth_setup_required = settings.SUPABASE_AUTH_REQUIRED and not supabase_auth
     if request.user.is_authenticated:
         return redirect("dashboard")
