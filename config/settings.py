@@ -27,7 +27,12 @@ load_dotenv(BASE_DIR / ".env")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 VERCEL = bool(os.getenv("VERCEL"))
-DEBUG = os.getenv("DEBUG", "True").lower() in {"1", "true", "yes", "on"} and not VERCEL
+RENDER = bool(os.getenv("RENDER"))
+DEBUG = (
+    os.getenv("DEBUG", "True").lower() in {"1", "true", "yes", "on"}
+    and not VERCEL
+    and not RENDER
+)
 # Django's development server needs DEBUG enabled to serve static assets. Keep
 # local `runserver` usable even if the shell inherits a deployment-style value.
 if "runserver" in sys.argv and not VERCEL:
@@ -40,6 +45,7 @@ if not SECRET_KEY:
 LOGIN_URL = "login"
 
 VERCEL_URL = os.getenv("VERCEL_URL", "").strip()
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
@@ -47,14 +53,19 @@ ALLOWED_HOSTS = [
 ]
 if VERCEL_URL and VERCEL_URL not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(VERCEL_URL)
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 CSRF_TRUSTED_ORIGINS = [
     origin.strip().rstrip("/")
-    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "http://127.0.0.1:5173,http://localhost:5173",
+    ).split(",")
     if origin.strip()
 ]
 if VERCEL_URL:
     CSRF_TRUSTED_ORIGINS.append(f"https://{VERCEL_URL}")
-if VERCEL:
+if VERCEL or RENDER or RENDER_EXTERNAL_HOSTNAME:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
@@ -109,7 +120,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.getenv("SUPABASE_DB_HOST"):
+USE_SQLITE = os.getenv("USE_SQLITE", "").lower() in {"1", "true", "yes", "on"}
+if os.getenv("SUPABASE_DB_HOST") and not USE_SQLITE:
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.getenv("SUPABASE_DB_NAME", "postgres"),
@@ -171,10 +183,11 @@ CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "http://127.0.0.1:8000,http://localhost:8000",
+        "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5173,http://localhost:5173",
     ).split(",")
     if origin.strip()
 ]
+CORS_ALLOW_CREDENTIALS = True
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "links.authentication.SupabaseBearerAuthentication",
