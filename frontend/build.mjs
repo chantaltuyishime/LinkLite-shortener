@@ -30,6 +30,6 @@ await cp(path.join(frontendDir, "app.js"), path.join(outputDir, "assets", "app.j
 await cp(path.join(projectDir, "static", "css", "style.css"), path.join(outputDir, "assets", "style.css"));
 await writeFile(
   path.join(outputDir, "config.js"),
-  `window.LINKLITE_CONFIG = ${JSON.stringify({ apiBaseUrl: parsedApiUrl.origin + parsedApiUrl.pathname.replace(/\\/$/, "") })};\n`,
+  `window.LINKLITE_CONFIG = ${JSON.stringify({ apiBaseUrl: parsedApiUrl.origin })};\n`,
   "utf8",
 );
