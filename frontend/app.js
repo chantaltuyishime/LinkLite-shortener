@@ -565,12 +565,8 @@
             confirm_password: values.confirm_password,
           },
         });
-        if (result.needs_confirmation) {
-          showSuccess("auth-success", result.message);
-        } else {
-          saveSession(result, false);
-          navigate("/dashboard/");
-        }
+        saveSession(result, false);
+        navigate("/dashboard/");
       } else if (formType === "create") {
         const result = await apiFetch("/api/shorten/", {
           method: "POST",

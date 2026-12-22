@@ -3,7 +3,9 @@ from functools import wraps
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.core.paginator import Paginator
+from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
+from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -115,7 +117,9 @@ def register_api(request):
     password = request.data.get("password", "")
     confirm_password = request.data.get("confirm_password", "")
 
-    if not email or "@" not in email:
+    try:
+        validate_email(email)
+    except (ValidationError, TypeError):
         return Response({"detail": "Enter a valid email address."}, status=status.HTTP_400_BAD_REQUEST)
     if not isinstance(password, str) or len(password) < 8:
         return Response(
@@ -148,9 +152,8 @@ def register_api(request):
                 status=status.HTTP_201_CREATED,
             )
         return Response({
-            "needs_confirmation": True,
-            "message": "Account created. Check your email to confirm it, then sign in.",
-        }, status=status.HTTP_202_ACCEPTED)
+            "detail": "Email confirmation is enabled in Supabase. Disable it in Supabase Auth settings to allow immediate sign-in.",
+        }, status=status.HTTP_400_BAD_REQUEST)
 
     if User.objects.filter(username__iexact=email).exists():
         return Response(
