@@ -1,6 +1,7 @@
 {
   "buildCommand": "npm run build:frontend",
   "outputDirectory": "frontend/dist",
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
