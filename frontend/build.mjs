@@ -6,7 +6,9 @@ const frontendDir = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(frontendDir, "..");
 const outputDir = path.join(frontendDir, "dist");
 const configuredApiUrl = process.env.LINKLITE_API_BASE_URL;
-const apiBaseUrl = configuredApiUrl || (process.env.VERCEL ? "" : "http://127.0.0.1:8000");
+const apiBaseUrl =
+  configuredApiUrl ||
+  (process.env.VERCEL ? "https://linklite-api-5iei.onrender.com" : "http://127.0.0.1:8000");
 
 if (!apiBaseUrl) {
   throw new Error("Set LINKLITE_API_BASE_URL to the deployed Django API URL.");
