@@ -1,0 +1,75 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block bodyclass %}{{ block.super }} dashboard linklite-dashboard{% endblock %}
+
+{% block content %}
+<div class="linklite-dashboard-header">
+  <div>
+    <p class="linklite-eyebrow">WORKSPACE CONTROL</p>
+    <h1>Administration overview</h1>
+  </div>
+  <a class="linklite-primary-action" href="{% url 'admin:links_link_changelist' %}">Manage links</a>
+</div>
+
+<section class="linklite-stat-grid" aria-label="LinkLite statistics">
+  <article><span>Total links</span><strong>{{ linklite_stats.links }}</strong><small>All shortened links</small></article>
+  <article><span>Total clicks</span><strong>{{ linklite_stats.clicks }}</strong><small>Recorded redirects</small></article>
+  <article><span>Links today</span><strong>{{ linklite_stats.today_links }}</strong><small>{{ linklite_stats.today_links|default:"0" }} created today</small></article>
+  <article><span>Clicks today</span><strong>{{ linklite_stats.today_clicks }}</strong><small>Recorded today</small></article>
+</section>
+
+<section class="linklite-admin-grid">
+  <div class="linklite-panel">
+    <div class="linklite-panel-heading"><h2>Top links</h2><a href="{% url 'admin:links_link_changelist' %}">View all</a></div>
+    <div class="linklite-table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Destination</th><th>Clicks</th></tr></thead>
+        <tbody>
+        {% for link in top_links %}
+          <tr>
+            <td><a href="{% url 'admin:links_link_change' link.pk %}">{{ link.code }}</a></td>
+            <td class="linklite-url">{{ link.target_url }}</td>
+            <td><span class="linklite-count">{{ link.click_total }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No links have been created.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="linklite-panel">
+    <div class="linklite-panel-heading"><h2>Recent activity</h2><a href="{% url 'admin:links_click_changelist' %}">View clicks</a></div>
+    <div class="linklite-activity">
+      {% for click in recent_clicks %}
+        <div class="linklite-activity-row">
+          <span class="linklite-activity-icon">↗</span>
+          <div><strong>{{ click.link.code }}</strong><small>{{ click.clicked_at|date:"M j, Y H:i" }}</small></div>
+        </div>
+      {% empty %}
+        <p>No click activity yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="linklite-apps">
+  {% for app in app_list %}
+    <div class="linklite-panel">
+      <div class="linklite-panel-heading"><h2>{{ app.name }}</h2></div>
+      <div class="linklite-app-links">
+        {% for model in app.models %}
+          <a href="{{ model.admin_url }}">
+            <strong>{{ model.name }}</strong>
+            {% if model.add_url %}<span>Add</span>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

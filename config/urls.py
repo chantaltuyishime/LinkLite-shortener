@@ -16,8 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from links.admin import linklite_admin_site
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin/', linklite_admin_site.urls),
     path('', include('links.urls')),
 ]
