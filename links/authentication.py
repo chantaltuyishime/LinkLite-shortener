@@ -4,6 +4,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.backends import BaseBackend
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 
@@ -60,6 +62,60 @@ def supabase_auth_request(path, payload=None, access_token=None):
         raise ValueError(message or "Supabase could not complete the authentication request.") from error
     except (URLError, TimeoutError) as error:
         raise RuntimeError("Could not reach Supabase Auth. Check the project URL and your internet connection.") from error
+
+
+class SupabaseAdminAuthenticationBackend(BaseBackend):
+    """Authenticate explicitly allowlisted Supabase users for Django admin."""
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        email = str(username or kwargs.get("email") or "").strip().lower()
+        if not email or not isinstance(password, str) or not password:
+            return None
+
+        superuser_emails = {
+            item.strip().lower()
+            for item in getattr(settings, "DJANGO_SUPERUSER_EMAILS", "").split(",")
+            if item.strip()
+        }
+        if email not in superuser_emails:
+            return None
+        if not settings.SUPABASE_AUTH_CONFIGURED:
+            return None
+
+        try:
+            result = supabase_auth_request(
+                "token?grant_type=password",
+                {"email": email, "password": password},
+            )
+        except (ValueError, RuntimeError):
+            return None
+
+        user_data = result.get("user") or {}
+        if str(user_data.get("email", "")).strip().lower() != email:
+            return None
+
+        User = get_user_model()
+        user, _ = User.objects.get_or_create(
+            username=email,
+            defaults={"email": email, "is_staff": True, "is_superuser": True},
+        )
+        user.email = email
+        user.is_active = True
+        user.is_staff = True
+        user.is_superuser = True
+        if not user.has_usable_password():
+            user.set_unusable_password()
+        user.save(
+            update_fields=["email", "is_active", "is_staff", "is_superuser", "password"]
+        )
+        return user
+
+    def get_user(self, user_id):
+        User = get_user_model()
+        try:
+            return User.objects.get(pk=user_id)
+        except User.DoesNotExist:
+            return None
 
 
 class SupabaseSessionMiddleware:

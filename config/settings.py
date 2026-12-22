@@ -143,6 +143,7 @@ SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 SUPABASE_AUTH_CONFIGURED = bool(SUPABASE_URL and SUPABASE_ANON_KEY)
 SUPABASE_AUTH_REQUIRED = DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql"
 SHORT_DOMAIN = os.getenv("SHORT_DOMAIN", "").strip().rstrip("/")
+DJANGO_SUPERUSER_EMAILS = os.getenv("DJANGO_SUPERUSER_EMAILS", "")
 
 
 # Password validation
@@ -200,6 +201,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
 }
+
+AUTHENTICATION_BACKENDS = [
+    "links.authentication.SupabaseAdminAuthenticationBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
 
 
 # Email
